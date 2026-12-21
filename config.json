@@ -1,0 +1,128 @@
+{
+  "demo": false,
+  "display_timezone": "America/Chicago",
+  "machines": {
+    "bot_printer": {
+      "path": "result_csv/bot_printer_state.csv",
+      "timezone": "America/Chicago",
+      "stage": 0
+    },
+    "bot_spi": {
+      "path": "result_csv/bot_spi_state.csv",
+      "timezone": "America/Chicago",
+      "stage": 1
+    },
+    "bot_pnp_1_0": {
+      "path": "result_csv/bot_pnp_1_0_state.csv",
+      "timezone": "America/Chicago",
+      "stage": 2
+    },
+    "bot_pnp_1_1": {
+      "path": "result_csv/bot_pnp_2_0_state.csv",
+      "timezone": "America/Chicago",
+      "stage": 2
+    },
+    "bot_pnp_2_0": {
+      "path": "result_csv/bot_pnp_3_0_state.csv",
+      "timezone": "America/Chicago",
+      "stage": 3
+    },
+    "bot_pnp_2_1": {
+      "path": "result_csv/bot_pnp_4_0_state.csv",
+      "timezone": "America/Chicago",
+      "stage": 3
+    },
+    "bot_pnp_3_0": {
+      "path": "result_csv/bot_pnp_5_0_state.csv",
+      "timezone": "America/Chicago",
+      "stage": 4
+    },
+    "bot_pnp_3_1": {
+      "path": "result_csv/bot_pnp_6_0_state.csv",
+      "timezone": "America/Chicago",
+      "stage": 4
+    },
+    "bot_pnp_4_0": {
+      "path": "result_csv/bot_pnp_7_0_state.csv",
+      "timezone": "America/Chicago",
+      "stage": 5
+    },
+    "bot_pnp_4_1": {
+      "path": "result_csv/bot_pnp_8_0_state.csv",
+      "timezone": "America/Chicago",
+      "stage": 5
+    },
+    "bot_pnp_5_0": {
+      "path": "result_csv/bot_pnp_9_0_state.csv",
+      "timezone": "America/Chicago",
+      "stage": 6
+    },
+    "bot_pnp_5_1": {
+      "path": "result_csv/bot_pnp_10_0_state.csv",
+      "timezone": "America/Chicago",
+      "stage": 6
+    },
+    "top_printer": {
+      "path": "result_csv/top_printer_state.csv",
+      "timezone": "America/Chicago",
+      "stage": 12
+    },
+    "top_postaoi": {
+      "path": "result_csv/top_postaoi_state.csv",
+      "timezone": "America/Chicago",
+      "stage": 13
+    },
+    "xray1": {
+      "path": "result_csv/xray1_state.csv",
+      "timezone": "America/Chicago",
+      "stage": 14
+    }
+  },
+  "state_aliases": {
+    "INSPECTION": "RUNNING"
+  },
+  "colors": {
+    "RUNNING": "#20C477",
+    "TRANSFER_IN": "#56BFF1",
+    "TRANSFER_OUT": "#16A4DF",
+    "IDLE": "#FFE17B",
+    "ERROR": "#FF4545",
+    "BLOCKED": "#F5AD32",
+    "STARVED": "#F5D04C",
+    "LOADING": "#A6DDF7",
+    "UNLOADING": "#087FAB",
+    "HUMAN_REVIEW": "#A875D1",
+    "CLEANING": "#63B8A5",
+    "WARNING": "#F58345",
+    "SLEEP": "#D1D5DB",
+    "UNKNOWN": "#9CA3AF",
+    "OTHER": "#64748B",
+    "INSPECTION": "#20C477",
+    "DOWNTIME": "#C62828",
+    "MAINTENANCE": "#E57373"
+  },
+  "active_states": [
+    "INSPECTION",
+    "LOADING",
+    "RUNNING",
+    "TRANSFER_IN",
+    "TRANSFER_OUT",
+    "UNLOADING"
+  ],
+  "running_states": [
+    "INSPECTION",
+    "RUNNING"
+  ],
+  "disruption_states": [
+    "DOWNTIME",
+    "ERROR",
+    "MAINTENANCE"
+  ],
+  "wait_states": [
+    "BLOCKED",
+    "STARVED"
+  ],
+  "min_disruption_seconds": 10,
+  "min_wait_seconds": 5,
+  "max_lag_seconds": 300
+}

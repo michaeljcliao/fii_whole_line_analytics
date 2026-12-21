@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Line analytics</title><link rel="stylesheet" href="/static/style.css">
+<script defer src="/plotly.js"></script>
+{% for name in ['common','timeline','performance','impact','main'] %}
+<script defer src="/static/js/{{name}}.js"></script>{% endfor %}
+</head><body>
+<header><strong>▥　Line analytics</strong><span id="mode">Loading CSV files…</span></header>
+<nav><button data-tab="timeline" class="on">Line timeline</button><button data-tab="performance">Rankings & trends</button><button data-tab="impact">Impact & root events</button></nav>
+<main>
+<form id="filters">
+<label>Start<input required id="start" type="datetime-local" step="1"></label>
+<label>End · exclusive<input required id="end" type="datetime-local" step="1"></label>
+<details id="pick"><summary id="chosen">Machines</summary><div class="menu"><button type="button" id="all">Select all</button> <button type="button" id="none">Clear</button><div id="checks"></div></div></details>
+<button id="extent" type="button">Full range</button><span id="zone"></span><button class="fill" id="apply">Apply filters</button>
+</form>
+<div id="alerts"></div><div role="status" id="status"></div>
+<section id="timeline" hidden>
+<article><h2>Machine timeline <button id="reset">Reset zoom</button></h2>
+<p>Drag across time to zoom both charts. Click legend entries to hide states. Blank intervals have no record.</p>
+<div id="lanes"></div></article>
+<article><h2>Concurrent machine states</h2><p id="summary"></p><div id="counts"></div></article>
+</section>
+<section id="performance" hidden>
+<article><h2>Machine rankings <select id="shift" aria-label="Shift"><option value="">All shifts</option><option value="1">1st · 07:00–15:30</option><option value="2">2nd · 15:30–00:00</option><option value="3">3rd · 00:00–07:00</option></select></h2>
+<p>Click a column to sort. Check machines to compare below. Percentages exclude unknown time and gaps.</p>
+<div class="scroll" id="ranking"></div></article>
+<article><h2>State trends <span><select id="metric" aria-label="Metric"><option value="wait">Wait %</option><option value="disruption">Disruption %</option><option value="active">Active %</option></select>
+<select id="frequency" aria-label="Group by"><option>Daily</option><option>Weekly</option><option>Monthly</option></select>
+<label><input type="checkbox" id="split"> Separate shifts</label></span></h2>
+<div id="lines"></div></article></section>
+<section id="impact" hidden>
+<div class="grid"><article><h2>Machine-to-machine impact</h2>
+<div class="tools"><select id="source" aria-label="Source state"></select><select id="wait" aria-label="Wait state"></select>
+<select id="measure" aria-label="Impact metric"><option value="conditional_pct">Conditional %</option><option value="excess_pp">Excess (pp)</option><option value="lift">Lift (×)</option></select></div>
+<p>Rows are disrupted sources. Columns are waiting targets. Click a cell to filter events. Gray cells have no defined value.</p>
+<div id="matrix"></div><p id="pair"></p>
+<p>Conditional % is the share of observed disruption time the target spent waiting. The baseline uses jointly observed time outside the disruption. Excess is the difference in percentage points. Lift is their ratio.</p></article>
+<article><h2>Candidate root event <button id="clear">All pairs</button></h2>
+<select id="event" aria-label="Disruption event"></select><p id="eventInfo"></p><div id="detail"></div>
+<h3>Attributed waits</h3><div class="scroll" id="attributed"></div>
+<details><summary>All candidates for these waits</summary><div class="scroll" id="competing"></div></details>
+<p>Timing and stage order suggest possible links. Ties receive no credit. Changing state filters recalculates candidates.</p></article></div>
+</section></main></body></html>
