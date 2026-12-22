@@ -11,7 +11,13 @@ from config import (
     RUNNING_STATES,
     ACTIVE_STATES,
 )
-from repository import read_line
+from repository import read_line, signature
+from config import MACHINES
+from data_loader import parse_timestamp
+from overview import bucket_seconds, overview
+from collections import OrderedDict
+from threading import Lock
+import gzip
 from intervals import analysis_window, extract_episodes
 from trends import build_duration_index, calculate_period_stats
 from concurrency import calculate_concurrent_utilization, summarize_concurrent
@@ -23,6 +29,22 @@ from roots import (
 from impact import calculate_impact_matrix
 
 app = Flask(__name__)
+
+
+# Bound response storage separately from the parsed CSV cache.
+_responses = OrderedDict()
+_response_lock = Lock()
+
+
+@app.after_request
+def compress(response):
+    if response.is_json or response.mimetype == "application/javascript":
+        response.vary.add("Accept-Encoding")
+        if (request.accept_encodings["gzip"] > 0 and not response.direct_passthrough
+                and (response.content_length or 0) > 1024):
+            response.set_data(gzip.compress(response.get_data(), compresslevel=1))
+            response.headers["Content-Encoding"] = "gzip"
+    return response
 
 
 def rows(df):
@@ -76,13 +98,36 @@ def subset(value, states):
 @app.post("/api/<mode>")
 def analyze(mode):
     q = request.get_json()
-    df, errors = read_line()
-    names = [m for m in df.machine.unique() if m in q.get("machines", [])]
+    try:
+        version = signature()
+    except OSError:
+        version = None
+    key = (version, mode, json.dumps(q, sort_keys=True))
+    if version is not None:
+        with _response_lock:
+            if key in _responses:
+                _responses.move_to_end(key)
+                return Response(_responses[key], mimetype="application/json")
+    response = calculate(mode, q)
+    if version is not None and response.content_length <= 8 * 1024**2:
+        with _response_lock:
+            _responses[key] = response.get_data()
+            while len(_responses) > 24 or sum(map(len, _responses.values())) > 32 * 1024**2:
+                _responses.popitem(last=False)
+    return response
+
+
+def calculate(mode, q):
+    names = [m for m in MACHINES if m in q.get("machines", [])]
     if not names:
         raise ValueError("Select at least one available machine.")
-    view, a, b = analysis_window(
-        df[df.machine.isin(names)], q.get("start"), q.get("end")
-    )
+    start, end = [
+        parse_timestamp(q[k], DISPLAY_TZ) if q.get(k) is not None else None
+        for k in ("start", "end")
+    ]
+    df, errors = read_line(names, start, end)
+    names = df.attrs.get("available", names)
+    view, a, b = analysis_window(df, start, end)
     if view.empty:
         raise ValueError("No intervals in this window. Adjust dates or machines.")
     result = dict(
@@ -115,29 +160,21 @@ def analyze(mode):
             selected=rows(selected),
         )
     elif mode in ("timeline", "detail"):
-        result["intervals"] = rows(
-            view[
-                [
-                    "machine",
-                    "start_time",
-                    "end_time",
-                    "state",
-                    "raw_state",
-                    "original_start",
-                    "original_end",
-                    "cycle_id",
-                    "info",
-                ]
-            ]
-        )
+        seconds = bucket_seconds(a, b) if mode == "timeline" else 0
+        if not seconds:
+            result["intervals"] = rows(view[[
+                "machine", "start_time", "end_time", "state", "raw_state",
+                "original_start", "original_end", "cycle_id", "info",
+            ]])
         if mode == "timeline":
             counts = calculate_concurrent_utilization(
                 view, names, a, b, RUNNING_STATES, ACTIVE_STATES, DISRUPTION_STATES
             )
-            result.update(
-                counts=rows(counts),
-                summary=rows(summarize_concurrent(counts, len(names)))[0],
-            )
+            result["summary"] = rows(summarize_concurrent(counts, len(names)))[0]
+            result["bucket_seconds"] = seconds
+            if seconds:
+                result["intervals"], counts = overview(view, counts, a, b, seconds)
+            result["counts"] = rows(counts)
     else:
         raise ValueError("Unknown view")
     return jsonify(result)

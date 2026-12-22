@@ -13,8 +13,10 @@ function drawLanes(id, d, event) {
     x: rows.map((r) => r.end_time - r.start_time),
     y: rows.map((r) => r.machine),
     text: rows.map(
-      (r) =>
-        esc(r.machine) +
+      (r) => d.bucket_seconds
+        ? esc(r.machine) + " · Dominant " + esc(r.state) + "<br>" +
+          local(r.start_time) + " → " + local(r.end_time)
+        : esc(r.machine) +
         " · " +
         esc(r.raw_state) +
         "<br>" +
@@ -65,10 +67,15 @@ function drawLanes(id, d, event) {
     options,
   );
 }
-async function timeline(d) {
-  const s = d.summary;
+async function timeline(d, root = d) {
+  const version = revision;
+  const s = root.summary;
+  $("resolution").textContent = d.bucket_seconds
+    ? "Dominant state and average machine counts per " + d.bucket_seconds +
+      " seconds. Blank means gaps dominated. Zoom to 2 hours or less for exact intervals."
+    : "Exact intervals. Blank areas have no record.";
   $("summary").textContent =
-    "Running " +
+    "Full filter window · Running " +
     fmt(s.running_pct, "%") +
     "　 •　 Active " +
     fmt(s.active_pct, "%") +
@@ -129,8 +136,35 @@ async function timeline(d) {
     ),
   ]);
   let syncing = false;
-  async function zoom(a, b) {
+  let sequence = 0;
+  let timer;
+  function reset() {
+    clearTimeout(timer);
+    sequence++;
+    if (d === root) zoom(root.a, root.b, false);
+    else timeline(root);
+  }
+  async function zoom(a, b, reload = true) {
     if (syncing) return;
+    clearTimeout(timer);
+    const token = ++sequence;
+    if (reload && d.bucket_seconds && b - a >= 1) {
+      timer = setTimeout(async () => {
+        if (version !== revision || token !== sequence) return;
+        try {
+          const detail = await api("timeline", {
+            machines: root.names,
+            start: new Date(Math.max(root.a, Math.floor(a))).toISOString(),
+            end: new Date(Math.min(root.b, Math.ceil(b))).toISOString(),
+          });
+          if (version === revision && token === sequence)
+            await timeline(detail, root);
+        } catch (err) {
+          if (version === revision && token === sequence)
+            $("resolution").textContent = "Zoom detail unavailable. " + err.message;
+        }
+      }, 180);
+    }
     syncing = true;
     const { tickvals, ticktext } = ticks(a, b);
     try {
@@ -147,10 +181,11 @@ async function timeline(d) {
       syncing = false;
     }
   }
-  $("reset").onclick = () => zoom(d.a, d.b);
+  $("reset").onclick = reset;
   for (const id of ["lanes", "counts"])
     $(id).on("plotly_relayout", (e) => {
-      if (e["xaxis.autorange"]) zoom(d.a, d.b);
+      if (syncing) return;
+      if (e["xaxis.autorange"]) reset();
       else if ("xaxis.range[0]" in e)
         zoom(e["xaxis.range[0]"], e["xaxis.range[1]"]);
     });

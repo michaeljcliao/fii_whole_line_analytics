@@ -4,78 +4,151 @@
   "machines": {
     "bot_printer": {
       "path": "result_csv/bot_printer_state.csv",
-      "timezone": "America/Chicago",
       "stage": 0
     },
     "bot_spi": {
       "path": "result_csv/bot_spi_state.csv",
-      "timezone": "America/Chicago",
       "stage": 1
     },
     "bot_pnp_1_0": {
       "path": "result_csv/bot_pnp_1_0_state.csv",
-      "timezone": "America/Chicago",
       "stage": 2
     },
     "bot_pnp_1_1": {
       "path": "result_csv/bot_pnp_2_0_state.csv",
-      "timezone": "America/Chicago",
       "stage": 2
     },
     "bot_pnp_2_0": {
       "path": "result_csv/bot_pnp_3_0_state.csv",
-      "timezone": "America/Chicago",
       "stage": 3
     },
     "bot_pnp_2_1": {
       "path": "result_csv/bot_pnp_4_0_state.csv",
-      "timezone": "America/Chicago",
       "stage": 3
     },
     "bot_pnp_3_0": {
       "path": "result_csv/bot_pnp_5_0_state.csv",
-      "timezone": "America/Chicago",
       "stage": 4
     },
     "bot_pnp_3_1": {
       "path": "result_csv/bot_pnp_6_0_state.csv",
-      "timezone": "America/Chicago",
       "stage": 4
     },
     "bot_pnp_4_0": {
       "path": "result_csv/bot_pnp_7_0_state.csv",
-      "timezone": "America/Chicago",
       "stage": 5
     },
     "bot_pnp_4_1": {
       "path": "result_csv/bot_pnp_8_0_state.csv",
-      "timezone": "America/Chicago",
       "stage": 5
     },
     "bot_pnp_5_0": {
       "path": "result_csv/bot_pnp_9_0_state.csv",
-      "timezone": "America/Chicago",
       "stage": 6
     },
     "bot_pnp_5_1": {
       "path": "result_csv/bot_pnp_10_0_state.csv",
-      "timezone": "America/Chicago",
       "stage": 6
+    },
+    "bot_postaoi": {
+      "path": "result_csv/bot_postaoi_state.csv",
+      "stage": 12
     },
     "top_printer": {
       "path": "result_csv/top_printer_state.csv",
-      "timezone": "America/Chicago",
-      "stage": 12
+      "stage": 13
+    },
+    "top_pnp_1_0": {
+      "path": "result_csv/top_pnp_1_0_state.csv",
+      "stage": 14
+    },
+    "top_pnp_1_1": {
+      "path": "result_csv/top_pnp_2_0_state.csv",
+      "stage": 14
+    },
+    "top_pnp_2_0": {
+      "path": "result_csv/top_pnp_3_0_state.csv",
+      "stage": 15
+    },
+    "top_pnp_2_1": {
+      "path": "result_csv/top_pnp_4_0_state.csv",
+      "stage": 15
+    },
+    "top_pnp_3_0": {
+      "path": "result_csv/top_pnp_5_0_state.csv",
+      "stage": 16
+    },
+    "top_pnp_3_1": {
+      "path": "result_csv/top_pnp_6_0_state.csv",
+      "stage": 16
+    },
+    "top_pnp_4_0": {
+      "path": "result_csv/top_pnp_7_0_state.csv",
+      "stage": 17
+    },
+    "top_pnp_4_1": {
+      "path": "result_csv/top_pnp_8_0_state.csv",
+      "stage": 17
+    },
+    "top_pnp_5_0": {
+      "path": "result_csv/top_pnp_9_0_state.csv",
+      "stage": 18
+    },
+    "top_pnp_5_1": {
+      "path": "result_csv/top_pnp_10_0_state.csv",
+      "stage": 18
+    },
+    "top_pnp_6_0": {
+      "path": "result_csv/top_pnp_11_0_state.csv",
+      "stage": 19
+    },
+    "top_pnp_6_1": {
+      "path": "result_csv/top_pnp_12_0_state.csv",
+      "stage": 19
+    },
+    "top_pnp_7_0": {
+      "path": "result_csv/top_pnp_13_0_state.csv",
+      "stage": 20
+    },
+    "top_pnp_7_1": {
+      "path": "result_csv/top_pnp_14_0_state.csv",
+      "stage": 20
+    },
+    "top_pnp_8_0": {
+      "path": "result_csv/top_pnp_15_0_state.csv",
+      "stage": 21
+    },
+    "top_pnp_8_1": {
+      "path": "result_csv/top_pnp_16_0_state.csv",
+      "stage": 21
+    },
+    "top_pnp_9_0": {
+      "path": "result_csv/top_pnp_17_0_state.csv",
+      "stage": 22
+    },
+    "top_pnp_9_1": {
+      "path": "result_csv/top_pnp_18_0_state.csv",
+      "stage": 22
+    },
+    "top_pnp_10_0": {
+      "path": "result_csv/top_pnp_19_0_state.csv",
+      "stage": 23
+    },
+    "top_pnp_10_1": {
+      "path": "result_csv/top_pnp_20_0_state.csv",
+      "stage": 23
+    },
+    "top_preaoi": {
+      "path": "result_csv/top_postaoi_state.csv",
+      "stage": 34
     },
     "top_postaoi": {
       "path": "result_csv/top_postaoi_state.csv",
-      "timezone": "America/Chicago",
-      "stage": 13
+      "stage": 35
     },
     "xray1": {
       "path": "result_csv/xray1_state.csv",
-      "timezone": "America/Chicago",
-      "stage": 14
+      "stage": 36
     }
   },
   "state_aliases": {

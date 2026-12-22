@@ -1,18 +1,11 @@
 import pandas as pd
 import numpy as np
-from collections import defaultdict, Counter
+
 
 
 def calculate_concurrent_utilization(
     view, machine_order, start, end, running_states, active_states, disruption_states
 ):
-    changes = defaultdict(list)
-    changes[start]
-    changes[end]
-    for r in view.itertuples(index=False):
-        changes[r.start_time].append((r.machine, r.state, 1))
-        changes[r.end_time].append((r.machine, r.state, -1))
-
     def category(s):
         if s is None or s == "UNKNOWN":
             return "unknown"
@@ -28,8 +21,6 @@ def calculate_concurrent_utilization(
             return "disrupted"
         return "other_known"
 
-    current = {}
-    rows = []
     keys = [
         "running",
         "other_active",
@@ -39,23 +30,23 @@ def calculate_concurrent_utilization(
         "other_known",
         "unknown",
     ]
-    times = sorted(changes)
-    for t, u in zip(times, times[1:]):
-        for m, s, delta in sorted(changes[t], key=lambda x: x[2]):
-            if delta == -1:
-                current.pop(m, None)
-            else:
-                current[m] = s
-        count = Counter(category(current.get(m)) for m in machine_order)
-        rows.append(
-            dict(
-                start_time=t,
-                end_time=u,
-                duration_seconds=(u - t).total_seconds(),
-                **{k: count[k] for k in keys}
-            )
-        )
-    return pd.DataFrame(rows)
+    # Apply simultaneous transitions together. Gaps count as unknown.
+    starts = view.start_time.array.as_unit("ns").asi8
+    ends = view.end_time.array.as_unit("ns").asi8
+    times, indices = np.unique(
+        np.concatenate((starts, ends, [start.value, end.value])), return_inverse=True
+    )
+    codes = view.state.map({s: keys.index(category(s)) for s in view.state.unique()})
+    changes = np.zeros((len(times), len(keys)), dtype=np.int32)
+    np.add.at(changes, (indices[:len(view)], codes), 1)
+    np.add.at(changes, (indices[len(view):-2], codes), -1)
+    totals = changes[:-1].cumsum(axis=0, dtype=np.int32)
+    totals[:, -1] = len(machine_order) - totals[:, :-1].sum(axis=1)
+    result = pd.DataFrame(totals, columns=keys)
+    result["start_time"] = pd.to_datetime(times[:-1], utc=True)
+    result["end_time"] = pd.to_datetime(times[1:], utc=True)
+    result["duration_seconds"] = np.diff(times) / 1e9
+    return result
 
 
 def summarize_concurrent(concurrent, n_machines):
