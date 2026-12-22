@@ -28,7 +28,11 @@ function drawLanes(id, d, event) {
         " · Visible " +
         fmt((r.end_time - r.start_time) / 1000, " s") +
         (r.cycle_id ? "<br>Cycle " + esc(r.cycle_id) : "") +
-        (r.info ? "<br>" + esc(r.info) : ""),
+        (id !== "detail" && r.info
+          ? "<br>" + esc(r.info.length > 120
+              ? r.info.slice(0, 120) + "…"
+              : r.info)
+          : ""),
     ),
     textposition: "none",
     hovertemplate: "%{text}<extra></extra>",
